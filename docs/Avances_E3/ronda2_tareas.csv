@@ -1,0 +1,11 @@
+fecha,participante,perfil,tarea,resultado,tiempo_s,errores,ayudas,seq,consentimiento,comentario
+2026-12-04,U4,P2,T1,si,20,0,0,7,CON-04,Apertura de caja limpia y directa
+2026-12-04,U4,P2,T2,si,42,0,0,7,CON-04,Identifico de inmediato el descuento global al total
+2026-12-04,U4,P2,T3,si,49,0,0,7,CON-04,Uso el saldo pendiente sugerido en pago mixto sin dudas
+2026-12-04,U4,P2,T4,si,16,0,0,7,CON-04,Cambio a Cajera Bea inmediato
+2026-12-04,U4,P2,T5,si,20,0,0,7,CON-04,Leyo aviso de arqueo ciego y cerro sin consultar
+2026-12-04,U5,P2,T1,si,23,0,0,7,CON-05,Inicio sesion y abrio turno sin fricciones
+2026-12-04,U5,P2,T2,si,46,0,0,7,CON-05,Escaneo 3 productos y aplico 10% sin errores
+2026-12-04,U5,P2,T3,si,53,0,0,6,CON-05,Dividio efectivo y tarjeta al primer intento
+2026-12-04,U5,P2,T4,si,19,0,0,7,CON-05,Cambio de cajera sin dificultad
+2026-12-04,U5,P2,T5,si,22,0,0,7,CON-05,Cierre ciego completado sin inconvenientes

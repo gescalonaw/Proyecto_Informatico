@@ -1,0 +1,16 @@
+fecha,participante,perfil,tarea,resultado,tiempo_s,errores,ayudas,seq,consentimiento,comentario
+2026-11-15,U1,P2,T1,si,24,0,0,7,CON-01,Abrio caja rapido sin dudas
+2026-11-15,U1,P2,T2,si,52,1,0,6,CON-01,Busco el boton de descuento pero lo encontro sola
+2026-11-15,U1,P2,T3,si,61,0,0,6,CON-01,Dividio efectivo y tarjeta sin problema
+2026-11-15,U1,P2,T4,si,18,0,0,7,CON-01,Cambio a Cajera Bea directo
+2026-11-15,U1,P2,T5,si,22,0,0,7,CON-01,Cierre ciego completado sin dudas
+2026-11-15,U2,P2,T1,si,35,1,0,6,CON-02,Dudo en el selector de sede pero entro sola
+2026-11-15,U2,P2,T2,con_ayuda,78,2,1,5,CON-02,Pregunto si el 10% era por producto o al total
+2026-11-15,U2,P2,T3,con_ayuda,92,2,1,4,CON-02,Consulto como calcular el saldo restante en pago mixto
+2026-11-15,U2,P2,T4,si,25,0,0,6,CON-02,Cambio de cajera sin ayuda
+2026-11-15,U2,P2,T5,si,31,1,0,6,CON-02,Pregunto por que no salia el total esperado pero cerro bien
+2026-11-15,U3,P3,T1,si,30,0,0,6,CON-03,Selecciono sede y monto inicial bien
+2026-11-15,U3,P3,T2,si,58,1,0,6,CON-03,Aplico descuento tras revisar etiqueta
+2026-11-15,U3,P3,T3,si,68,1,0,5,CON-03,Pago mixto completado tras verificar diferencia
+2026-11-15,U3,P3,T4,si,21,0,0,6,CON-03,Cambio de turno fluido
+2026-11-15,U3,P3,T5,si,27,0,0,6,CON-03,Cerro caja correctamente
