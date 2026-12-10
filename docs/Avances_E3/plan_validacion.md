@@ -83,7 +83,7 @@ Se usa el texto del Anexo H, con consentimiento **escrito y previo** (firma o co
 
 - **Sin grabación** de rostro ni voz, salvo autorización explícita (SRS §6).
 - **Anonimización:** en los resultados solo va el código (U1, U2…), el perfil y los años de experiencia. El nombre queda solo en el consentimiento, que no se sube al repositorio.
-- **Correo de contacto del equipo** para pedir la eliminación de datos: **[Completar]**.
+- **Número de contacto del equipo** para pedir la eliminación de datos: **+56994942905**.
 - No participan menores de edad. La persona de PaVariar debe saber que la sesión no afecta su trabajo y que su desempeño no se informa a nadie.
 
 ## 9. Análisis (script `analizar_validacion.py`)
