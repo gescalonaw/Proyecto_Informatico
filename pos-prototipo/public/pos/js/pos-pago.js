@@ -128,7 +128,7 @@ const PosPago = ( () => {
             estadoAmount.textContent = fmt( total );
             estadoRow.className      = 'pos-pago-resumen-row pos-pago-resumen-row--main pos-pago-falta';
         } else if ( diferencia < 0 ) {
-            estadoLabel.textContent  = 'Falta:';
+            estadoLabel.textContent  = 'Saldo restante por cubrir:';
             estadoAmount.textContent = fmt( Math.abs( diferencia ) );
             estadoRow.className      = 'pos-pago-resumen-row pos-pago-resumen-row--main pos-pago-falta';
         } else if ( Math.abs( diferencia ) < 0.01 ) {

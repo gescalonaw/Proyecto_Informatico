@@ -309,7 +309,7 @@
                         <!-- Panel de descuento -->
                         <div class="pos-discount-bar">
                             <button class="pos-btn pos-btn--outline pos-btn--sm" id="pos-discount-toggle" type="button">
-                                Descuento
+                                Descuento global (%)
                             </button>
                             <div class="pos-discount-panel" id="pos-discount-panel" hidden>
                                 <div class="pos-discount-presets">
@@ -334,7 +334,7 @@
                             <span id="pos-cart-subtotal-amount">$0</span>
                         </div>
                         <div class="pos-cart-summary-row pos-cart-discount-row" id="pos-cart-discount-row" hidden>
-                            <span>Descuento (<span id="pos-cart-discount-pct">0</span>%)</span>
+                            <span>Descuento global sobre el total (<span id="pos-cart-discount-pct">0</span>%)</span>
                             <span id="pos-cart-discount-amount">−$0</span>
                         </div>
                         <div class="pos-cart-total">
@@ -848,6 +848,10 @@
                             la cartola o la app del banco. Si lo dejas vacío, no se compara.
                         </p>
                     </div>
+
+                    <p style="font-size:.8125rem;color:#6b7280;background:#f3f4f6;padding:8px 10px;border-radius:6px;margin-top:8px;">
+                        Arqueo ciego: declare el efectivo contado en gaveta (el sistema no muestra el monto esperado).
+                    </p>
 
                     <div id="pos-cierre-resultado" hidden></div>
                 </div>
