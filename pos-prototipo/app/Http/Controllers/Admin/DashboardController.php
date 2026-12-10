@@ -85,7 +85,7 @@ class DashboardController extends Controller
 
         $stockBajo = DB::table('stock_sede')->join('productos', 'productos.id', '=', 'stock_sede.producto_id')
             ->where('stock_sede.tenant_id', $tenant)->where('productos.activo', true)
-            ->where('stock_sede.cantidad', '<=', InventarioController::UMBRAL_BAJO)
+            ->whereColumn('stock_sede.cantidad', '<=', 'stock_sede.minimo')
             ->when($sedeId, fn ($q) => $q->where('stock_sede.sede_id', $sedeId))
             ->count();
 

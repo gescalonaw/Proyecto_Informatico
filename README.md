@@ -78,7 +78,10 @@ sin caja abierta no se vende (RB-3), aislamiento entre negocios (RB-5, RNF-S-6),
 descuadres (RB-10), el precio lo calcula el servidor.
 
 **Pendiente (no está):** usuarios, sedes, catálogo e importación en el panel; cambio, devolución, reimpresión
-y favoritos en el POS; MFA y Argon2id (RNF-S-1); despliegue en VPS.
+y favoritos en el POS; MFA (RNF-S-1); despliegue en VPS.
+
+**Contraseñas:** Argon2id con los mínimos de OWASP (m = 19 MiB, t = 2, p = 1), calibrado en `poc/hash/` (RNF-S-1). Si tu
+base de datos ya tenía usuarios con bcrypt, ejecuta `php artisan migrate:fresh --seed`; con bcrypt el login falla.
 
 ---
 

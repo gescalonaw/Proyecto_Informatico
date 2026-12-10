@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
         foreach ([1, 2] as $n) {
             $tenantId = DB::table('tenants')->insertGetId([
                 'nombre' => "Negocio $n", 'slug' => "negocio-$n", 'estado' => 'activo',
+                'terminos_aceptados_en' => $ahora, 'terminos_version' => config('pos.terminos_version'),
                 'created_at' => $ahora, 'updated_at' => $ahora,
             ]);
 
@@ -50,7 +51,8 @@ class DatabaseSeeder extends Seeder
                       'cajera' => ['cajera', 'Cajera Ana'], 'cajera2' => ['cajera', 'Cajera Bea']] as $email => [$rol, $nombre]) {
                 $usuarios[$email] = DB::table('users')->insertGetId([
                     'tenant_id' => $tenantId, 'name' => "$nombre $n", 'email' => "$email@negocio$n.cl",
-                    'rol' => $rol, 'password' => $clave, 'created_at' => $ahora, 'updated_at' => $ahora,
+                    'rol' => $rol, 'password' => $clave, 'email_verified_at' => $ahora,
+                    'created_at' => $ahora, 'updated_at' => $ahora,
                 ]);
             }
 

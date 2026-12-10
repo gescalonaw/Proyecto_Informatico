@@ -59,6 +59,17 @@
                                 placeholder="Contraseña"
                                 required>
                         </div>
+                        <div class="pos-form-group" id="pos-login-mfa-group" style="display:none;">
+                            <label for="pos-login-mfa">Código de verificación (app del teléfono)</label>
+                            <input
+                                type="text"
+                                id="pos-login-mfa"
+                                class="pos-input"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                maxlength="6"
+                                placeholder="6 dígitos">
+                        </div>
                         <div class="pos-form-group" id="pos-login-ubicacion-group">
                             <label for="pos-login-ubicacion">Sede / Ubicación</label>
                             <select id="pos-login-ubicacion" class="pos-input" required>
@@ -140,11 +151,18 @@
             submitBtn.textContent = 'Verificando…';
 
             try {
-                await PosAuth.login( user, pass, ubicId );
+                const codigoMfa = document.getElementById( 'pos-login-mfa' )?.value.trim() || '';
+                await PosAuth.login( user, pass, ubicId, codigoMfa );
                 const nombre = ubicSel.options[ ubicSel.selectedIndex ]?.text || '';
                 PosAuth.setUbicacionNombre( nombre );
                 renderApp(); // Ir al POS principal.
             } catch ( err ) {
+                if ( err.mfaRequerido ) {
+                    // RF-1: la dueña con MFA confirma con el código de su app.
+                    const grupo = document.getElementById( 'pos-login-mfa-group' );
+                    if ( grupo ) { grupo.style.display = ''; }
+                    document.getElementById( 'pos-login-mfa' )?.focus();
+                }
                 showLoginError( errorEl, err.message || 'Credenciales incorrectas.' );
                 submitBtn.disabled   = false;
                 submitBtn.textContent = 'Ingresar →';

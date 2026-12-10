@@ -8,6 +8,7 @@ use App\Models\TurnoCaja;
 use App\Models\User;
 use App\Services\VentaRechazada;
 use App\Services\VentaService;
+use App\Support\Auditoria;
 use App\Support\PosRespuesta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -90,6 +91,8 @@ class VentaController extends Controller
         } catch (VentaRechazada $e) {
             return PosRespuesta::error($e->getMessage(), 409);
         }
+        Auditoria::registrar('venta.registrada', 'venta', $venta->id,
+            ['referencia' => $venta->referencia, 'total' => $venta->total_clp, 'cajera_id' => $cajera->id, 'sede_id' => $sede->id]);
 
         return PosRespuesta::ok([
             'venta_id' => $venta->id,

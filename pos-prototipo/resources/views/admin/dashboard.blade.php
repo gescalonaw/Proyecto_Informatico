@@ -21,6 +21,7 @@
             @endforeach
         </select>
         <noscript><button class="btn">Ver</button></noscript>
+        <a class="btn btn--ghost" href="{{ route('admin.reportes.ventas', ['periodo' => $periodo->clave, 'sede' => $sedeId ?: null]) }}">Exportar CSV</a>
     </form>
 </div>
 

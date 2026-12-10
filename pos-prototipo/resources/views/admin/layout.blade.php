@@ -11,8 +11,16 @@
     <div class="adm-brand">POS Multisede <small>{{ $negocioPanel->nombre ?? '' }}</small></div>
     <nav class="adm-nav">
         <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'on' : '' }}">Ventas</a>
-        <a href="{{ route('admin.cierres') }}" class="{{ request()->routeIs('admin.cierres*') ? 'on' : '' }}">Cierres de caja</a>
+        <a href="{{ route('admin.cierres') }}" class="{{ request()->routeIs('admin.cierres*') ? 'on' : '' }}">Cierres</a>
         <a href="{{ route('admin.inventario') }}" class="{{ request()->routeIs('admin.inventario*') ? 'on' : '' }}">Inventario</a>
+        <a href="{{ route('admin.productos') }}" class="{{ request()->routeIs('admin.productos*') ? 'on' : '' }}">Productos</a>
+        @if ($usuarioPanel->rol === 'dueno')
+            <a href="{{ route('admin.sedes') }}" class="{{ request()->routeIs('admin.sedes*') ? 'on' : '' }}">Sedes</a>
+            <a href="{{ route('admin.usuarios') }}" class="{{ request()->routeIs('admin.usuarios*') ? 'on' : '' }}">Usuarios</a>
+            <a href="{{ route('admin.auditoria') }}" class="{{ request()->routeIs('admin.auditoria*') ? 'on' : '' }}">Auditoría</a>
+            <a href="{{ route('admin.configuracion') }}" class="{{ request()->routeIs('admin.configuracion*') ? 'on' : '' }}">Configuración</a>
+        @endif
+        <a href="{{ route('admin.seguridad') }}" class="{{ request()->routeIs('admin.seguridad*') ? 'on' : '' }}">Seguridad</a>
         @if ($negocioPanel)
             <a href="{{ url('/pos/' . $negocioPanel->slug) }}" target="_blank">Abrir POS ↗</a>
         @endif
@@ -23,6 +31,9 @@
     </div>
 </header>
 <main class="adm-main">
+    @if (session('aviso'))
+        <div class="alerta alerta--warn">{{ session('aviso') }}</div>
+    @endif
     @if (session('ok'))
         <div class="alerta alerta--ok">✓ {{ session('ok') }}</div>
     @endif

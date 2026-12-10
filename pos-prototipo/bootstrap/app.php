@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'pos.auth' => \App\Http\Middleware\PosTokenAuth::class,
             'pos.admin' => \App\Http\Middleware\AdminAuth::class,
+            'pos.duena' => \App\Http\Middleware\SoloDuena::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

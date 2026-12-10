@@ -63,17 +63,19 @@ const PosAuth = ( () => {
     }
 
     // ── Login ─────────────────────────────────────────────────
-    async function login( userLogin, password, ubicacionId ) {
+    async function login( userLogin, password, ubicacionId, codigoMfa ) {
         const res = await fetch( `${ API }/login`, {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify( { user_login: userLogin, password, ubicacion_id: ubicacionId } ),
+            body:    JSON.stringify( { user_login: userLogin, password, ubicacion_id: ubicacionId, codigo_mfa: codigoMfa || '' } ),
         } );
 
         const json = await res.json();
 
         if ( ! res.ok || ! json.success ) {
-            throw new Error( json.message || 'Error de autenticación.' );
+            const err = new Error( json.message || 'Error de autenticación.' );
+            err.mfaRequerido = !! json.mfa_requerido; // RF-1: la dueña confirma con su código TOTP
+            throw err;
         }
 
         const d = json.data;
@@ -205,13 +207,19 @@ const PosAuth = ( () => {
             submitBtn.textContent = 'Verificando…';
 
             try {
-                const data = await PosAuth.login( userLogin, password, ubicacionId );
+                const codigoMfa = document.getElementById( 'pos-login-mfa' )?.value.trim() || '';
+                const data = await PosAuth.login( userLogin, password, ubicacionId, codigoMfa );
                 // Guardar nombre de ubicación.
                 const nombreUb = ubicSelect.options[ ubicSelect.selectedIndex ]?.text || '';
                 PosAuth.setUbicacionNombre( nombreUb );
                 // Redirigir al POS.
                 window.location.href = cfg.posUrl;
             } catch ( err ) {
+                if ( err.mfaRequerido ) {
+                    const grupo = document.getElementById( 'pos-login-mfa-group' );
+                    if ( grupo ) { grupo.style.display = ''; }
+                    document.getElementById( 'pos-login-mfa' )?.focus();
+                }
                 errorEl.textContent = err.message || 'Credenciales incorrectas.';
                 errorEl.classList.add( 'pos-visible' );
                 submitBtn.disabled   = false;

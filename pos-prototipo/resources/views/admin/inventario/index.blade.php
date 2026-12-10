@@ -7,7 +7,7 @@
         <h1>Inventario · {{ $sede->nombre }}</h1>
         <p>{{ Fmt::num($totales->productos) }} productos · {{ Fmt::num($totales->unidades) }} unidades ·
            valor a precio de venta {{ Fmt::clp($totales->valor_venta) }} ·
-           <span style="color:var(--red)">{{ Fmt::num($totales->bajos) }} con stock bajo (≤ {{ $umbral }})</span></p>
+           <span style="color:var(--red)">{{ Fmt::num($totales->bajos) }} bajo su mínimo</span></p>
     </div>
     <form class="filtros" method="GET">
         <select name="sede" onchange="this.form.submit()">
@@ -16,7 +16,7 @@
             @endforeach
         </select>
         <input type="search" name="q" value="{{ $q }}" placeholder="Nombre, SKU o código">
-        <label class="chk"><input type="checkbox" name="bajo" value="1" @checked($soloBajo) onchange="this.form.submit()"> Solo stock bajo</label>
+        <label class="chk"><input type="checkbox" name="bajo" value="1" @checked($soloBajo) onchange="this.form.submit()"> Solo bajo el mínimo</label>
         <button class="btn" type="submit">Buscar</button>
     </form>
 </div>
@@ -29,7 +29,7 @@
         <thead><tr>
             <th>Producto</th><th>Código</th><th class="num">Precio</th>
             @if ($verCosto)<th class="num">Costo</th><th class="num">Margen</th>@endif
-            <th class="num">Stock</th><th>Ajustar stock</th>
+            <th class="num">Stock</th><th class="num">Mínimo</th><th>Ajustar stock</th>
         </tr></thead>
         <tbody>
         @foreach ($productos as $p)
@@ -42,8 +42,17 @@
                     <td class="num">{{ $p->precio_clp ? round(100 * ($p->precio_clp - $p->costo_clp) / $p->precio_clp) . ' %' : '—' }}</td>
                 @endif
                 <td class="num">
-                    @if ($p->stock <= $umbral)<span class="pill pill--low">{{ Fmt::num($p->stock) }}</span>
+                    @if ($p->stock <= $p->minimo)<span class="pill pill--low">{{ Fmt::num($p->stock) }}</span>
                     @else<strong>{{ Fmt::num($p->stock) }}</strong>@endif
+                </td>
+                <td class="num">
+                    <form class="ajuste" method="POST" action="{{ route('admin.inventario.minimo') }}" title="Bajo este número aparece la alerta de stock bajo">
+                        @csrf
+                        <input type="hidden" name="sede_id" value="{{ $sede->id }}">
+                        <input type="hidden" name="producto_id" value="{{ $p->id }}">
+                        <input type="number" name="minimo" min="0" value="{{ $p->minimo }}" style="width:64px" aria-label="Stock mínimo">
+                        <button class="btn btn--ghost btn--sm" type="submit">OK</button>
+                    </form>
                 </td>
                 <td>
                     <form class="ajuste" method="POST" action="{{ route('admin.inventario.ajustar') }}">

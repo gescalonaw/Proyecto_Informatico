@@ -15,6 +15,9 @@
             <p>Dueña/o y encargado/a</p>
         </div>
         <div class="login-body">
+            @if (session('ok'))
+                <div class="alerta alerta--ok" style="margin:0">✓ {{ session('ok') }}</div>
+            @endif
             @if ($errors->any())
                 <div class="alerta alerta--err" style="margin:0">{{ $errors->first() }}</div>
             @endif
@@ -26,7 +29,7 @@
             </label>
             <button class="btn" type="submit">Ingresar</button>
         </div>
-        <div class="login-foot">Las cajeras usan la pantalla POS de su negocio.</div>
+        <div class="login-foot">Las cajeras usan la pantalla POS de su negocio. · <a href="{{ route('registro') }}">Registrar un negocio nuevo</a></div>
     </form>
 </div>
 </body>

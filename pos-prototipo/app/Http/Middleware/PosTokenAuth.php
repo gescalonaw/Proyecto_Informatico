@@ -39,7 +39,7 @@ class PosTokenAuth
         }
 
         $user = User::find($fila->user_id);
-        if (! $user || ! $user->tenant_id) {
+        if (! $user || ! $user->tenant_id || $user->activo === false) {
             return PosRespuesta::error('Usuario sin negocio.', 403);
         }
 

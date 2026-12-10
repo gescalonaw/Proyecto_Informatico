@@ -28,6 +28,7 @@ class UbicacionController extends Controller
 
         $sedes = Sede::where('tenant_id', $tenant->id)
             ->where('tipo', 'tienda') // la bodega no vende
+            ->where('activa', true)   // RF-2.2: una sede desactivada no aparece en el login
             ->orderBy('nombre')
             ->get(['id', 'nombre', 'codigo']);
 

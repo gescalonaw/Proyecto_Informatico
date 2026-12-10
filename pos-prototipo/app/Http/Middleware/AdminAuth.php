@@ -22,7 +22,7 @@ class AdminAuth
         if (! $user) {
             return redirect()->guest(route('admin.login'));
         }
-        if (! $user->tenant_id || ! in_array($user->rol, ['dueno', 'encargado'], true)) {
+        if (! $user->tenant_id || ! in_array($user->rol, ['dueno', 'encargado'], true) || $user->activo === false) {
             Auth::logout();
             $request->session()->invalidate();
 
@@ -30,6 +30,14 @@ class AdminAuth
         }
 
         TenantContext::set((int) $user->tenant_id);
+
+        // RF-1: el MFA de la dueña es obligatorio; hasta configurarlo solo puede entrar a Seguridad.
+        if ($user->rol === 'dueno' && ! $user->mfa_activo && config('pos.mfa_obligatorio')
+            && ! $request->routeIs('admin.seguridad*')) {
+            return redirect()->route('admin.seguridad')
+                ->with('aviso', 'Para usar el panel, activa primero la verificación en dos pasos.');
+        }
+
         view()->share('usuarioPanel', $user);
         view()->share('negocioPanel', \App\Models\Tenant::find($user->tenant_id));
 

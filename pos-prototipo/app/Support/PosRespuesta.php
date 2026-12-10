@@ -16,8 +16,8 @@ class PosRespuesta
         return response()->json(['success' => true, 'data' => $data, 'message' => $mensaje], $status);
     }
 
-    public static function error(string $mensaje, int $status): JsonResponse
+    public static function error(string $mensaje, int $status, array $extra = []): JsonResponse
     {
-        return response()->json(['success' => false, 'message' => $mensaje, 'error' => $mensaje], $status);
+        return response()->json(['success' => false, 'message' => $mensaje, 'error' => $mensaje] + $extra, $status);
     }
 }

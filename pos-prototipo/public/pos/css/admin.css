@@ -96,3 +96,11 @@ form.ajuste input[name=motivo] { width: 170px; }
 .login-body .inp { width: 100%; height: 40px; }
 .login-body .btn { height: 42px; }
 .login-foot { padding: 12px 24px 18px; text-align: center; color: var(--muted); font-size: 12px; }
+
+/* E4 · más secciones en el menú y formularios del panel */
+.adm-nav { flex-wrap: wrap; gap: 2px; }
+.adm-nav a { padding: 7px 10px; white-space: nowrap; font-size: 14px; }
+.login-body label.chk { display: flex; grid-template-columns: none; font-weight: 500; }
+.login-body label.chk input { width: auto; height: auto; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.btn:hover { text-decoration: none; }

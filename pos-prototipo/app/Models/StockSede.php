@@ -11,7 +11,7 @@ class StockSede extends Model
 
     protected $table = 'stock_sede';
 
-    protected $fillable = ['tenant_id', 'producto_id', 'sede_id', 'cantidad'];
+    protected $fillable = ['tenant_id', 'producto_id', 'sede_id', 'cantidad', 'minimo'];
 
-    protected $casts = ['cantidad' => 'integer'];
+    protected $casts = ['cantidad' => 'integer', 'minimo' => 'integer'];
 }

@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Sede;
 use App\Models\TurnoCaja;
 use App\Models\User;
+use App\Mail\AlertaDescuadre;
+use App\Support\Auditoria;
+use App\Support\ClaveRelleno;
 use App\Support\PosRespuesta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +64,7 @@ class CajaController extends Controller
         if (! $resultado) {
             return PosRespuesta::error('Ya hay una caja abierta en esta sede.', 409);
         }
+        Auditoria::registrar('caja.abierta', 'turno_caja', $resultado->id, ['sede_id' => $sede->id, 'efectivo_inicial' => $efectivo]);
 
         return PosRespuesta::ok(['caja' => $this->formato($resultado)], 'Caja abierta.', 201);
     }
@@ -131,6 +135,9 @@ class CajaController extends Controller
         if (! $turno) {
             return PosRespuesta::error('No hay una caja abierta en esta sede.', 409);
         }
+        Auditoria::registrar('caja.cerrada', 'turno_caja', $turno->id,
+            ['sede_id' => $sede->id, 'cerrada_por' => $quien->id, 'descuadre_efectivo' => $turno->descuadre_efectivo_clp]);
+        AlertaDescuadre::enviarSiCorresponde($turno, $sede);
 
         $data = ['caja_id' => $turno->id];
         if (in_array($sesion->rol, ['dueno', 'encargado'], true)) {
@@ -156,7 +163,7 @@ class CajaController extends Controller
 
         $lista = User::where('tenant_id', $sede->tenant_id)
             ->orderBy('name')
-            ->get(['id', 'name', 'rol', 'tenant_id'])
+            ->get(['id', 'name', 'rol', 'tenant_id', 'activo'])
             ->filter(fn (User $u) => $sede->permiteA($u))
             ->map(fn (User $u) => ['id' => $u->id, 'nombre' => $u->name, 'rol' => $u->rol])
             ->values();
@@ -173,17 +180,18 @@ class CajaController extends Controller
         $password = (string) $request->input('password', '');
 
         $clave = 'cajera:' . $sede->id . ':' . $id . '|' . $request->ip();
-        if (RateLimiter::tooManyAttempts($clave, 5)) {
-            return PosRespuesta::error('Demasiados intentos; espera un minuto.', 429);
+        if (RateLimiter::tooManyAttempts($clave, config('pos.intentos_login'))) {
+            return PosRespuesta::error(\App\Http\Controllers\Admin\LoginController::mensajeBloqueo($clave), 429);
         }
 
         $cajera = User::where('tenant_id', $sede->tenant_id)->find($id);
-        $ok = Hash::check($password, $cajera?->password ?? '$2y$12$HPv8y.NjnwQmGr8xAiJKJuoe1WnV8H8iFcmSUuWlhT/ivc3n8tApG');
+        $ok = Hash::check($password, $cajera?->password ?? ClaveRelleno::HASH);
         if (! $cajera || ! $ok || ! $sede->permiteA($cajera)) {
-            RateLimiter::hit($clave, 60);
+            RateLimiter::hit($clave, config('pos.bloqueo_minutos') * 60);
             return PosRespuesta::error('Contraseña incorrecta.', 401);
         }
         RateLimiter::clear($clave);
+        Auditoria::registrar('caja.cambio_cajera', 'usuario', $cajera->id, ['sede_id' => $sede->id, 'desde' => $request->user()->id]);
 
         return PosRespuesta::ok(['id' => $cajera->id, 'nombre' => $cajera->name]);
     }

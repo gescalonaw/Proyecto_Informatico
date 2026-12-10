@@ -295,7 +295,7 @@ class VentaServiceTest extends TestCase
             );
             $this->fail('Debió lanzar VentaRechazada.');
         } catch (VentaRechazada $e) {
-            $this->assertStringContainsString("Producto {$b->id}", $e->getMessage());
+            $this->assertStringContainsString("Stock insuficiente para {$b->nombre}", $e->getMessage()); // por nombre: en MariaDB los id no se reinician entre pruebas
         }
 
         $this->assertSame(10, $this->stock($a), 'El descuento de la primera línea debió revertirse (RB-1: venta atómica).');

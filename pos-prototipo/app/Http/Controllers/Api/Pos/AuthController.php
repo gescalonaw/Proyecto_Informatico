@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Api\Pos;
 
+use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Controller;
 use App\Models\Sede;
 use App\Models\User;
+use App\Support\Auditoria;
+use App\Support\ClaveRelleno;
 use App\Support\PosRespuesta;
+use App\Support\Totp;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,9 +19,6 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    /** Hash de relleno: siempre se verifica una clave, exista o no el usuario (defensa de tiempo del plugin). */
-    private const HASH_RELLENO = '$2y$12$HPv8y.NjnwQmGr8xAiJKJuoe1WnV8H8iFcmSUuWlhT/ivc3n8tApG';
-
     /**
      * POST /api/pos/v1/login
      * Pantalla del plugin: {user_login, password, ubicacion_id}.  Scripts de la PoC: {email, password}.
@@ -36,14 +37,14 @@ class AuthController extends Controller
         }
 
         $clave = 'login:' . $email . '|' . $request->ip();
-        if (RateLimiter::tooManyAttempts($clave, 5)) {
-            return PosRespuesta::error('Demasiados intentos; espera un minuto.', 429);
+        if (RateLimiter::tooManyAttempts($clave, config('pos.intentos_login'))) {
+            return PosRespuesta::error(LoginController::mensajeBloqueo($clave), 429);
         }
 
         $user = User::where('email', $email)->first();
-        $ok = Hash::check($password, $user?->password ?? self::HASH_RELLENO);
-        if (! $user || ! $ok) {
-            RateLimiter::hit($clave, 60);
+        $ok = Hash::check($password, $user?->password ?? ClaveRelleno::HASH);
+        if (! $user || ! $ok || $user->activo === false) {
+            LoginController::fallo($clave, $user, 'pos');
             return PosRespuesta::error('Credenciales incorrectas.', 401);
         }
 
@@ -51,11 +52,26 @@ class AuthController extends Controller
         if ($sedeId) {
             $sede = Sede::find($sedeId);
             if (! $sede || ! $sede->permiteA($user)) {
-                RateLimiter::hit($clave, 60);
+                LoginController::fallo($clave, $user, 'pos');
                 return PosRespuesta::error('No tienes acceso a esta sede.', 403);
             }
         }
+
+        // RF-1: la dueña con MFA activado también confirma con su código en la pantalla POS.
+        if ($user->rol === 'dueno' && $user->mfa_activo) {
+            $codigo = (string) $request->input('codigo_mfa', '');
+            if ($codigo === '') {
+                return PosRespuesta::error('Ingresa el código de tu app de verificación.', 401, ['mfa_requerido' => true]);
+            }
+            if (! Totp::verificar((string) $user->mfa_secreto, $codigo)) {
+                LoginController::fallo($clave, $user, 'pos-mfa');
+                return PosRespuesta::error('Código de verificación incorrecto.', 401, ['mfa_requerido' => true]);
+            }
+        }
         RateLimiter::clear($clave);
+
+        TenantContext::set((int) $user->tenant_id);
+        Auditoria::registrar('login.ok', 'usuario', $user->id, ['canal' => 'pos', 'sede_id' => $sede?->id], $user->id, $user->tenant_id);
 
         $t = self::emitirToken($user);
 
