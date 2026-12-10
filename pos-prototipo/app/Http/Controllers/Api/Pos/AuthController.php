@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Pos;
 use App\Http\Controllers\Controller;
 use App\Models\Sede;
 use App\Models\User;
+use App\Support\ClaveRelleno;
 use App\Support\PosRespuesta;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
@@ -15,9 +16,6 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    /** Hash de relleno: siempre se verifica una clave, exista o no el usuario (defensa de tiempo del plugin). */
-    private const HASH_RELLENO = '$2y$12$HPv8y.NjnwQmGr8xAiJKJuoe1WnV8H8iFcmSUuWlhT/ivc3n8tApG';
-
     /**
      * POST /api/pos/v1/login
      * Pantalla del plugin: {user_login, password, ubicacion_id}.  Scripts de la PoC: {email, password}.
@@ -41,7 +39,7 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $email)->first();
-        $ok = Hash::check($password, $user?->password ?? self::HASH_RELLENO);
+        $ok = Hash::check($password, $user?->password ?? ClaveRelleno::HASH);
         if (! $user || ! $ok) {
             RateLimiter::hit($clave, 60);
             return PosRespuesta::error('Credenciales incorrectas.', 401);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Sede;
 use App\Models\TurnoCaja;
 use App\Models\User;
+use App\Support\ClaveRelleno;
 use App\Support\PosRespuesta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -178,7 +179,7 @@ class CajaController extends Controller
         }
 
         $cajera = User::where('tenant_id', $sede->tenant_id)->find($id);
-        $ok = Hash::check($password, $cajera?->password ?? '$2y$12$HPv8y.NjnwQmGr8xAiJKJuoe1WnV8H8iFcmSUuWlhT/ivc3n8tApG');
+        $ok = Hash::check($password, $cajera?->password ?? ClaveRelleno::HASH);
         if (! $cajera || ! $ok || ! $sede->permiteA($cajera)) {
             RateLimiter::hit($clave, 60);
             return PosRespuesta::error('Contraseña incorrecta.', 401);
